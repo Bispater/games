@@ -1,0 +1,145 @@
+$kiosk-blue: #1400FF;
+$kiosk-blue-hover: #0f00cc;
+$bg-dark: #f0f4f8;
+$bg-card: #ffffff;
+$text-primary: #1e293b;
+$text-muted: #636e72;
+$text-dim: #94a3b8;
+$border: #e2e8f0;
+$font-primary: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
+
+.osk-container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.osk-display {
+  background: $bg-card;
+  border: 2px solid $border;
+  border-radius: 14px;
+  padding: 16px 20px;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  font-size: 1.4rem;
+  font-family: $font-primary;
+
+  .osk-value {
+    color: $text-primary;
+    font-weight: 600;
+    letter-spacing: 1px;
+  }
+
+  .osk-placeholder {
+    color: $text-dim;
+    font-weight: 400;
+  }
+
+  .osk-cursor {
+    color: $kiosk-blue;
+    animation: blink 1s ease infinite;
+    margin-left: 2px;
+    font-weight: 300;
+  }
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.osk-keys {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.osk-row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+
+  &.osk-row-rut {
+    justify-content: center;
+
+    .osk-key {
+      width: 80px;
+      height: 64px;
+      font-size: 1.5rem;
+    }
+  }
+}
+
+.osk-key {
+  min-width: 40px;
+  height: 52px;
+  border: 2px solid $border;
+  border-radius: 10px;
+  background: $bg-card;
+  color: $text-primary;
+  font-size: 1.15rem;
+  font-weight: 600;
+  font-family: $font-primary;
+  cursor: pointer;
+  transition: all 0.1s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+
+  &:active {
+    background: $kiosk-blue;
+    color: #ffffff;
+    border-color: $kiosk-blue;
+    transform: scale(0.95);
+  }
+
+  &.osk-key-backspace {
+    background: #fee2e2;
+    border-color: #fecaca;
+    color: #dc2626;
+    min-width: 64px;
+
+    &:active {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #dc2626;
+    }
+  }
+
+  &.osk-key-space {
+    flex: 1;
+    max-width: 300px;
+    font-size: 0.9rem;
+    letter-spacing: 2px;
+    color: $text-muted;
+  }
+
+  &.osk-key-enter {
+    background: $kiosk-blue;
+    color: #ffffff;
+    border-color: $kiosk-blue;
+    min-width: 72px;
+    font-weight: 700;
+    letter-spacing: 1px;
+
+    &:active {
+      background: $kiosk-blue-hover;
+      transform: scale(0.95);
+    }
+  }
+
+  &.osk-key-wide {
+    min-width: 200px;
+    height: 56px;
+    font-size: 1.3rem;
+  }
+}
+
+.osk-row-bottom {
+  margin-top: 4px;
+}

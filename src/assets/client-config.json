@@ -1,0 +1,41 @@
+{
+  "client": {
+    "name": "Entel",
+    "subtitle": "Zona de entretenimiento",
+    "logo": "assets/entel-logo.png",
+    "favicon": "favicon.ico"
+  },
+  "branding": {
+    "primaryColor": "#1400FF",
+    "primaryHover": "#0f00cc",
+    "primaryDark": "#0a0099",
+    "primaryLight": "#6b5cff",
+    "accentColor": "#FF6600",
+    "accentLight": "#ff8533",
+    "backgroundColor": "#f0f4f8",
+    "cardBackground": "#ffffff",
+    "textPrimary": "#1e293b",
+    "textMuted": "#636e72",
+    "borderColor": "#e2e8f0"
+  },
+  "kiosk": {
+    "exitPassword": "1234",
+    "inactivityTimeoutSeconds": 120,
+    "showBestScores": true
+  },
+  "games": {
+    "memory": { "enabled": true, "pairs": 8 },
+    "puzzle": { "enabled": true },
+    "reaction": { "enabled": true },
+    "simon": { "enabled": true, "colors": 9, "speedMs": 400 },
+    "whack": { "enabled": true, "durationSeconds": 30 },
+    "speedtap": { "enabled": true, "durationSeconds": 30 },
+    "balloonpop": { "enabled": true, "durationSeconds": 45 }
+  },
+  "records": {
+    "enabled": true,
+    "requireRut": true,
+    "requireName": true,
+    "maxEntriesPerGame": 10
+  }
+}
