@@ -1,6 +1,7 @@
 import { Component, OnInit, OnDestroy, ChangeDetectorRef, NgZone } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { ClientConfigService, ClientConfig } from '../services/client-config.service';
 import { LeaderboardService, LeaderboardEntry } from '../services/leaderboard.service';
 import { SoundService } from '../services/sound.service';
@@ -62,6 +63,16 @@ export class GamesComponent implements OnInit, OnDestroy {
   showExitDialog = false;
   exitPassword = '';
   exitError = false;
+
+  // ── Secret Menu ──
+  showSecretMenu = false;
+  secretPassword = '';
+  secretError = false;
+  secretAuthenticated = false;
+  secretConfigCode = '';
+  secretConfigLoading = false;
+  secretConfigMessage = '';
+  currentClientCode = '';
 
   // ── Leaderboard View ──
   showLeaderboard = false;
@@ -193,12 +204,20 @@ export class GamesComponent implements OnInit, OnDestroy {
   constructor(
     private cdr: ChangeDetectorRef,
     private ngZone: NgZone,
+    private router: Router,
     private configService: ClientConfigService,
     public leaderboard: LeaderboardService,
     public sound: SoundService
   ) {}
 
   ngOnInit(): void {
+    // Restore client code from previous session
+    const savedCode = localStorage.getItem('kiosk_client_code');
+    if (savedCode) {
+      this.currentClientCode = savedCode;
+      this.leaderboard.setClientCode(savedCode);
+    }
+
     this.config = this.configService.getConfig();
     this.clientLogo = this.config.client.logo;
     this.clientName = this.config.client.name;
@@ -312,40 +331,145 @@ export class GamesComponent implements OnInit, OnDestroy {
     this.activeGame = 'menu';
   }
 
-  // ── Exit Kiosk ──
+  // ── Secret Menu (replaces exit dialog) ──
   openExitDialog(): void {
-    this.showExitDialog = true;
-    this.exitPassword = '';
-    this.exitError = false;
+    this.showSecretMenu = true;
+    this.secretPassword = '';
+    this.secretError = false;
+    this.secretAuthenticated = false;
+    this.secretConfigCode = '';
+    this.secretConfigMessage = '';
   }
 
-  closeExitDialog(): void {
-    this.showExitDialog = false;
-    this.exitPassword = '';
-    this.exitError = false;
+  closeSecretMenu(): void {
+    this.showSecretMenu = false;
+    this.secretPassword = '';
+    this.secretError = false;
+    this.secretAuthenticated = false;
+    this.secretConfigCode = '';
+    this.secretConfigMessage = '';
   }
 
-  tryExitKiosk(): void {
+  getSecretPassword(): string {
+    const day = new Date().getDate().toString().padStart(2, '0');
+    return '00' + day;
+  }
+
+  trySecretAuth(): void {
+    if (this.secretPassword === this.getSecretPassword()) {
+      this.secretAuthenticated = true;
+      this.secretError = false;
+    } else {
+      this.secretError = true;
+    }
+  }
+
+  secretExitKiosk(): void {
     const configPassword = this.config?.kiosk?.exitPassword || '1234';
     if (window.electronAPI) {
-      window.electronAPI.exitKioskMode(this.exitPassword);
+      window.electronAPI.exitKioskMode(configPassword);
       window.electronAPI.onExitKioskResult((result: { success: boolean }) => {
         if (result.success) {
-          this.showExitDialog = false;
-          this.cdr.detectChanges();
-        } else {
-          this.exitError = true;
+          this.closeSecretMenu();
           this.cdr.detectChanges();
         }
       });
     } else {
-      // In browser dev mode — use config password
-      if (this.exitPassword === configPassword) {
-        this.showExitDialog = false;
-      } else {
-        this.exitError = true;
-      }
+      this.closeSecretMenu();
     }
+  }
+
+  secretGoToAdmin(): void {
+    this.closeSecretMenu();
+    this.router.navigate(['/admin']);
+  }
+
+  secretApplyConfig(): void {
+    if (!this.secretConfigCode.trim()) return;
+    this.secretConfigLoading = true;
+    this.secretConfigMessage = '';
+
+    import('../../environments/environment').then(env => {
+      const url = `${env.environment.apiUrl}/clients/${this.secretConfigCode.trim()}/`;
+      fetch(url)
+        .then(res => {
+          if (!res.ok) throw new Error(`Cliente "${this.secretConfigCode}" no encontrado`);
+          return res.json();
+        })
+        .then(data => {
+          this.secretConfigLoading = false;
+          this.currentClientCode = this.secretConfigCode.trim().toUpperCase();
+          this.leaderboard.setClientCode(this.currentClientCode);
+          localStorage.setItem('kiosk_client_code', this.currentClientCode);
+          this.secretConfigMessage = `✅ Configuración de "${data.client.name}" aplicada`;
+          // Apply the config to the kiosk
+          this.config = this.configService.applyRemoteConfig(data);
+          this.clientLogo = this.config.client.logo;
+          this.clientName = this.config.client.name;
+          this.clientSubtitle = this.config.client.subtitle;
+          // Rebuild game list
+          this.rebuildGameList();
+          this.cdr.detectChanges();
+        })
+        .catch(err => {
+          this.secretConfigLoading = false;
+          this.secretConfigMessage = `❌ ${err.message}`;
+          this.cdr.detectChanges();
+        });
+    });
+  }
+
+  secretRefreshConfig(): void {
+    if (!this.currentClientCode) {
+      this.secretConfigMessage = '⚠️ No hay código de cliente configurado. Ingresa uno primero.';
+      return;
+    }
+    this.secretConfigLoading = true;
+    this.secretConfigMessage = '';
+
+    import('../../environments/environment').then(env => {
+      const url = `${env.environment.apiUrl}/clients/${this.currentClientCode}/`;
+      fetch(url)
+        .then(res => {
+          if (!res.ok) throw new Error(`Cliente "${this.currentClientCode}" no encontrado`);
+          return res.json();
+        })
+        .then(data => {
+          this.secretConfigLoading = false;
+          this.secretConfigMessage = `✅ Configuración actualizada desde "${data.client.name}"`;
+          this.config = this.configService.applyRemoteConfig(data);
+          this.clientLogo = this.config.client.logo;
+          this.clientName = this.config.client.name;
+          this.clientSubtitle = this.config.client.subtitle;
+          this.rebuildGameList();
+          this.cdr.detectChanges();
+        })
+        .catch(err => {
+          this.secretConfigLoading = false;
+          this.secretConfigMessage = `❌ ${err.message}`;
+          this.cdr.detectChanges();
+        });
+    });
+  }
+
+  private rebuildGameList(): void {
+    const allGames = [
+      { id: 'memory' as GameType, icon: '🧠', title: 'Memory Match', desc: 'Encuentra los pares ocultos', badge: '8 pares', color: '#6366f1' },
+      { id: 'puzzle' as GameType, icon: '🧩', title: 'Slide Puzzle', desc: 'Ordena las fichas del 1 al 15', badge: '4×4', color: '#8b5cf6' },
+      { id: 'reaction' as GameType, icon: '⚡', title: 'Reaction Time', desc: 'Pon a prueba tus reflejos', badge: 'Reflejos', color: '#f59e0b' },
+      { id: 'simon' as GameType, icon: '🎵', title: 'Simon Says', desc: 'Memoriza la secuencia de colores', badge: 'Memoria', color: '#10b981' },
+      { id: 'whack' as GameType, icon: '🎯', title: 'Atrapa el Logo', desc: 'Atrapa los logos antes de que desaparezcan', badge: '30 seg', color: '#ef4444' },
+      { id: 'speedtap' as GameType, icon: '👆', title: 'Speed Tap', desc: 'Toca los objetivos lo más rápido posible', badge: '30 seg', color: '#0ea5e9' },
+      { id: 'balloonpop' as GameType, icon: '🎈', title: 'Balloon Pop', desc: 'Revienta los globos antes de que escapen', badge: '45 seg', color: '#d946ef' },
+    ];
+    this.gameList = allGames.filter(g => {
+      const gameConf = this.config.games[g.id as keyof ClientConfig['games']];
+      return gameConf && gameConf.enabled;
+    });
+  }
+
+  closeExitDialog(): void {
+    this.closeSecretMenu();
   }
 
   closeApp(): void {

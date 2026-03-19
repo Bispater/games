@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject } from 'rxjs';
+import { environment } from '../../environments/environment';
 
 export interface LeaderboardEntry {
   playerName: string;
@@ -24,6 +26,17 @@ export class LeaderboardService {
   private readonly MAX_ENTRIES_PER_GAME = 10;
 
   private leaderboard$ = new BehaviorSubject<LeaderboardEntry[]>(this.loadAll());
+  private clientCode = '';
+
+  constructor(private http: HttpClient) {}
+
+  setClientCode(code: string): void {
+    this.clientCode = code;
+  }
+
+  getClientCode(): string {
+    return this.clientCode;
+  }
 
   getLeaderboard$() {
     return this.leaderboard$.asObservable();
@@ -58,13 +71,24 @@ export class LeaderboardService {
 
   isTopScore(gameScore: GameScore): boolean {
     const all = this.loadAll().filter(e => e.gameId === gameScore.gameId);
-    if (all.length < this.MAX_ENTRIES_PER_GAME) return true;
+    if (all.length === 0) return true;
     if (gameScore.isHigherBetter) {
       all.sort((a, b) => b.score - a.score);
-      return gameScore.score > all[all.length - 1].score;
     } else {
       all.sort((a, b) => a.score - b.score);
-      return gameScore.score < all[all.length - 1].score;
+    }
+    const worst = all[all.length - 1];
+    if (all.length < this.MAX_ENTRIES_PER_GAME) {
+      if (gameScore.isHigherBetter) {
+        return gameScore.score >= worst.score;
+      } else {
+        return gameScore.score <= worst.score;
+      }
+    }
+    if (gameScore.isHigherBetter) {
+      return gameScore.score > worst.score;
+    } else {
+      return gameScore.score < worst.score;
     }
   }
 
@@ -92,6 +116,23 @@ export class LeaderboardService {
 
     this.saveAll(trimmed);
     this.leaderboard$.next(trimmed);
+
+    this.syncEntryToApi(entry);
+  }
+
+  private syncEntryToApi(entry: LeaderboardEntry): void {
+    if (!this.clientCode) return;
+    const payload = {
+      client_code: this.clientCode,
+      game_id: entry.gameId,
+      player_name: entry.playerName,
+      player_rut: entry.playerRut,
+      score: entry.score,
+      is_higher_better: entry.isHigherBetter,
+    };
+    this.http.post(`${environment.apiUrl}/leaderboard/`, payload).subscribe({
+      error: (err) => console.warn('Leaderboard API sync failed:', err.message),
+    });
   }
 
   clearGame(gameId: string): void {

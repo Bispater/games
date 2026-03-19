@@ -515,23 +515,85 @@
     </div>
   </div>
 
-  <!-- ═══ EXIT DIALOG ═══ -->
-  <div class="exit-overlay" *ngIf="showExitDialog" (click)="closeExitDialog()">
-    <div class="exit-dialog" (click)="$event.stopPropagation()">
-      <h3>Salir del Kiosko</h3>
-      <p>Ingresa la clave para salir del modo kiosko</p>
-      <input
-        type="password"
-        [(ngModel)]="exitPassword"
-        placeholder="Contraseña"
-        class="exit-input"
-        (keyup.enter)="tryExitKiosk()"
-        autofocus>
-      <p class="exit-error" *ngIf="exitError">Clave incorrecta</p>
-      <div class="exit-actions">
-        <button class="btn-exit-cancel" (click)="closeExitDialog()">Cancelar</button>
-        <button class="btn-exit-confirm" (click)="tryExitKiosk()">Salir</button>
-      </div>
+  <!-- ═══ SECRET MENU ═══ -->
+  <div class="exit-overlay" *ngIf="showSecretMenu" (click)="closeSecretMenu()">
+    <div class="exit-dialog secret-dialog" (click)="$event.stopPropagation()">
+
+      <!-- Step 1: Password -->
+      <ng-container *ngIf="!secretAuthenticated">
+        <div class="secret-header">
+          <span class="secret-lock">🔐</span>
+          <h3>Acceso Técnico</h3>
+        </div>
+        <p class="secret-subtitle">Ingresa el código de acceso</p>
+        <input
+          type="password"
+          [(ngModel)]="secretPassword"
+          placeholder="Código"
+          class="exit-input"
+          (keyup.enter)="trySecretAuth()"
+          autofocus>
+        <p class="exit-error" *ngIf="secretError">Código incorrecto</p>
+        <div class="exit-actions">
+          <button class="btn-exit-cancel" (click)="closeSecretMenu()">Cancelar</button>
+          <button class="btn-exit-confirm" (click)="trySecretAuth()">Ingresar</button>
+        </div>
+      </ng-container>
+
+      <!-- Step 2: Menu options -->
+      <ng-container *ngIf="secretAuthenticated">
+        <div class="secret-header">
+          <span class="secret-lock">⚙️</span>
+          <h3>Menú Técnico</h3>
+        </div>
+
+        <div class="secret-options">
+          <!-- Current client code + refresh -->
+          <div class="secret-option-group" *ngIf="currentClientCode">
+            <label class="secret-label">Cliente activo</label>
+            <div class="secret-current-code">
+              <span class="secret-code-badge">{{ currentClientCode }}</span>
+              <button class="secret-refresh-btn" (click)="secretRefreshConfig()" [disabled]="secretConfigLoading">
+                {{ secretConfigLoading ? 'Actualizando...' : '🔄 Actualizar configuración' }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Change config -->
+          <div class="secret-option-group">
+            <label class="secret-label">{{ currentClientCode ? 'Cambiar código' : 'Código de configuración' }}</label>
+            <div class="secret-config-row">
+              <input
+                type="text"
+                [(ngModel)]="secretConfigCode"
+                placeholder="Ej: ENT01"
+                class="exit-input secret-code-input"
+                (keyup.enter)="secretApplyConfig()">
+              <button class="btn-exit-confirm" (click)="secretApplyConfig()" [disabled]="secretConfigLoading || !secretConfigCode.trim()">
+                {{ secretConfigLoading ? '...' : 'Aplicar' }}
+              </button>
+            </div>
+            <p class="secret-config-msg" *ngIf="secretConfigMessage">{{ secretConfigMessage }}</p>
+          </div>
+
+          <div class="secret-divider"></div>
+
+          <!-- Action buttons -->
+          <button class="secret-btn secret-btn-admin" (click)="secretGoToAdmin()">
+            <span>📊</span> Panel de Administración
+          </button>
+          <button class="secret-btn secret-btn-exit" (click)="secretExitKiosk()">
+            <span>🚪</span> Salir del Modo Kiosko
+          </button>
+          <button class="secret-btn secret-btn-close" (click)="closeApp()">
+            <span>⏻</span> Cerrar Aplicación
+          </button>
+        </div>
+
+        <div class="exit-actions" style="margin-top: 16px;">
+          <button class="btn-exit-cancel" (click)="closeSecretMenu()">Cerrar</button>
+        </div>
+      </ng-container>
     </div>
   </div>
 </div>
