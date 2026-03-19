@@ -1726,4 +1726,196 @@ $font-primary: 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
   &:hover {
     background: darken($accent-red, 8%);
   }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+// ═══════════════════════════════
+// SECRET MENU
+// ═══════════════════════════════
+.secret-dialog {
+  max-width: 440px;
+  text-align: left;
+  padding: 36px 32px;
+}
+
+.secret-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 4px;
+
+  .secret-lock {
+    font-size: 1.8rem;
+  }
+
+  h3 {
+    font-size: 1.4rem;
+    margin: 0;
+  }
+}
+
+.secret-subtitle {
+  color: $text-muted;
+  font-size: 0.95rem;
+  margin: 8px 0 16px;
+}
+
+.secret-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.secret-option-group {
+  background: rgba(0, 0, 0, 0.03);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.secret-label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: $text-muted;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.secret-config-row {
+  display: flex;
+  gap: 8px;
+
+  .secret-code-input {
+    flex: 1;
+    text-align: left;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+
+  .btn-exit-confirm {
+    padding: 12px 20px;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    background: $kiosk-blue;
+
+    &:hover {
+      background: darken($kiosk-blue, 8%);
+    }
+  }
+}
+
+.secret-config-msg {
+  font-size: 0.85rem;
+  margin: 8px 0 0;
+  font-weight: 500;
+}
+
+.secret-divider {
+  height: 1px;
+  background: $border;
+  margin: 6px 0;
+}
+
+.secret-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 18px;
+  border: 2px solid $border;
+  border-radius: 12px;
+  background: $bg-card;
+  color: $text-primary;
+  font-size: 1rem;
+  font-weight: 600;
+  font-family: $font-primary;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  span {
+    font-size: 1.2rem;
+  }
+
+  &:hover {
+    border-color: $text-muted;
+    background: $bg-dark;
+  }
+}
+
+.secret-btn-admin {
+  border-color: rgba($kiosk-blue, 0.3);
+  color: $kiosk-blue;
+
+  &:hover {
+    background: rgba($kiosk-blue, 0.08);
+    border-color: $kiosk-blue;
+  }
+}
+
+.secret-btn-exit {
+  border-color: rgba($accent-red, 0.3);
+  color: $accent-red;
+
+  &:hover {
+    background: rgba($accent-red, 0.08);
+    border-color: $accent-red;
+  }
+}
+
+.secret-btn-close {
+  border-color: rgba($text-muted, 0.3);
+  color: $text-muted;
+
+  &:hover {
+    background: rgba($text-muted, 0.08);
+    border-color: $text-muted;
+  }
+}
+
+.secret-current-code {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.secret-code-badge {
+  font-family: monospace;
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: $kiosk-blue;
+  background: rgba($kiosk-blue, 0.08);
+  padding: 6px 16px;
+  border-radius: 8px;
+}
+
+.secret-refresh-btn {
+  padding: 8px 16px;
+  border: 2px solid rgba($kiosk-blue, 0.2);
+  border-radius: 10px;
+  background: transparent;
+  color: $kiosk-blue;
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-family: $font-primary;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &:hover {
+    background: rgba($kiosk-blue, 0.08);
+    border-color: $kiosk-blue;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 }

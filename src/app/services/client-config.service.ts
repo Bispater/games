@@ -117,6 +117,19 @@ export class ClientConfigService {
     return this.config$.asObservable();
   }
 
+  applyRemoteConfig(apiData: any): ClientConfig {
+    const config: ClientConfig = {
+      client: apiData.client || {},
+      branding: apiData.branding || {},
+      kiosk: apiData.kiosk || {},
+      games: apiData.games || {},
+      records: apiData.records || {},
+    };
+    this.config$.next(config);
+    this.applyBranding(config.branding);
+    return config;
+  }
+
   private applyBranding(branding: ClientConfig['branding']): void {
     const root = document.documentElement;
     root.style.setProperty('--kiosk-primary', branding.primaryColor);
