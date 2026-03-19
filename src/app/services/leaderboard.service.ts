@@ -28,10 +28,14 @@ export class LeaderboardService {
   private leaderboard$ = new BehaviorSubject<LeaderboardEntry[]>(this.loadAll());
   private clientCode = '';
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) {
+    const saved = localStorage.getItem('kiosk_client_code');
+    if (saved) this.clientCode = saved;
+  }
 
   setClientCode(code: string): void {
     this.clientCode = code;
+    localStorage.setItem('kiosk_client_code', code);
   }
 
   getClientCode(): string {

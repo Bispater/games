@@ -216,18 +216,21 @@ export class GamesComponent implements OnInit, OnDestroy {
     if (savedCode) {
       this.currentClientCode = savedCode;
       this.leaderboard.setClientCode(savedCode);
+      this.autoFetchConfigFromApi(savedCode);
     }
 
+    this.applyCurrentConfig();
+    this.loadBestScores();
+    this.initParticles();
+  }
+
+  private applyCurrentConfig(): void {
     this.config = this.configService.getConfig();
     this.clientLogo = this.config.client.logo;
     this.clientName = this.config.client.name;
     this.clientSubtitle = this.config.client.subtitle;
 
-    // Build game list based on config
-    this.gameList = this.gameList.filter(g => {
-      const gameConf = this.config.games[g.id as keyof ClientConfig['games']];
-      return gameConf ? gameConf.enabled : true;
-    });
+    this.rebuildGameList();
 
     // Simon: use configured number of colors
     this.simonColorCount = this.config.games.simon.colors || 9;
@@ -237,9 +240,27 @@ export class GamesComponent implements OnInit, OnDestroy {
     // Whack: use configured duration
     this.whackDuration = this.config.games.whack.durationSeconds || 30;
     this.whackTimeLeft = this.whackDuration;
+  }
 
-    this.loadBestScores();
-    this.initParticles();
+  private autoFetchConfigFromApi(code: string): void {
+    import('../../environments/environment').then(env => {
+      fetch(`${env.environment.apiUrl}/clients/${code}/`)
+        .then(res => {
+          if (!res.ok) throw new Error('not found');
+          return res.json();
+        })
+        .then(data => {
+          this.config = this.configService.applyRemoteConfig(data);
+          this.clientLogo = this.config.client.logo;
+          this.clientName = this.config.client.name;
+          this.clientSubtitle = this.config.client.subtitle;
+          this.rebuildGameList();
+          this.cdr.detectChanges();
+        })
+        .catch(() => {
+          console.warn(`Auto-fetch config for "${code}" failed, using local config`);
+        });
+    });
   }
 
   ngOnDestroy(): void {
